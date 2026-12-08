@@ -1,0 +1,6 @@
+{
+  "name": "The Aurelia Grand — AI Hotel Concierge",
+  "description": "Full-stack AI-powered Hotel Concierge platform for guest service requests, bookings, local recommendations, and staff management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

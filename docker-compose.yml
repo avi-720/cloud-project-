@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-concierge_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-concierge_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-hotel_concierge}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-concierge_user} -d ${POSTGRES_DB:-hotel_concierge}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-concierge_user}:${POSTGRES_PASSWORD:-concierge_dev_pass}@db:5432/${POSTGRES_DB:-hotel_concierge}
+      JWT_SECRET: ${JWT_SECRET:-replace_with_secure_random_secret_in_prod}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      ALLOWED_ORIGINS: http://localhost:3000,http://localhost
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  postgres_data:
